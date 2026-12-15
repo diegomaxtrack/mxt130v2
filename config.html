@@ -9794,9 +9794,9 @@ São mecanismos <strong>independentes</strong> (não há sobreposição), mas at
 <tr data-row="1">
 <td><code>idMask</code></td>
 <td>bytes (16)</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
+<td>Máscara que indica quais bytes do beacon formam o LoRa ID. Para o protocolo MAXTRACK, usar <code>00 00 00 00 00 00 00 00 00 00 00 00 00 FF FF FF</code> (bytes 13 a 15). <strong>Precisa ser configurada</strong> para ler mais de um beacon (ver abaixo)</td>
+<td>todo zero</td>
+<td>16 bytes</td>
 </tr>
 <tr data-row="1">
 <td><code>filter01</code></td>
@@ -9870,8 +9870,40 @@ São mecanismos <strong>independentes</strong> (não há sobreposição), mas at
 </tr>
 </tbody>
 </table></div>
-    
-    
+
+    <p><strong>Como os beacons lidos aparecem no relatório (linha 4.4.x, a partir da versão 4.4.9).</strong> Com <code>bluetooth.power = BP_BEACON</code>, cada beacon aceito pelos filtros de <code>beacons.productBeacon</code> é enviado na lista de acessórios (<code>accessories</code>) com estes campos:</p>
+    <div class="table-wrap"><table class="field-table">
+<thead>
+<tr>
+<th>Campo do acessório</th>
+<th>Conteúdo</th>
+<th>Até a 4.4.8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deviceID</code></td>
+<td>MAC Address Bluetooth de quem transmitiu o beacon</td>
+<td>LoRa ID</td>
+</tr>
+<tr>
+<td><code>identificationPack.loraP2pID</code></td>
+<td>LoRa ID, extraído do beacon com <code>beacons.id.idMask</code></td>
+<td>não enviado</td>
+</tr>
+<tr>
+<td><code>accessoryFeature</code></td>
+<td>Tipo de ativo monitorado (byte 12 do beacon), conforme <a href="#enum-productfeature">ProductFeature</a>. Enviado somente para beacons do protocolo MAXTRACK</td>
+<td>não enviado</td>
+</tr>
+</tbody>
+</table></div>
+    <p>Exemplo: um beacon com MAC <code>A4:C1:38:0B:2F:7E</code> e LoRa ID 733054 é enviado com <code>deviceID</code> = 181149775900542 (<code>0xA4C1380B2F7E</code>) e <code>loraP2pID</code> = 733054.</p>
+    <p>Os eventos de acessório conectado e desconectado (<code>DE_ACCESSORY_CONNECTED</code> e <code>DE_ACCESSORY_DISCONNECTED</code>) também levam o MAC em <code>deviceID</code>. Eles não levam o LoRa ID.</p>
+    <p><strong>Atualização para a 4.4.9:</strong> beacons já cadastrados na plataforma pelo LoRa ID passam a chegar com outro <code>deviceID</code>. Para fazer a correspondência, use <code>loraP2pID</code>.</p>
+    <p><strong><code>idMask</code> zerada:</strong> o equipamento não consegue diferenciar os beacons pelo LoRa ID e trata todos como um só. O acessório aparece com o MAC alternando, e o evento de desconexão pode trazer o MAC de outro beacon.</p>
+    <p>A lista <code>beacons</code> do relatório não mudou e continua com o LoRa ID.</p>
+
   </div>
 </details>
 <details class="mod-card lvl-1" id="cfg-beacons-productbeacon">
@@ -10068,9 +10100,9 @@ São mecanismos <strong>independentes</strong> (não há sobreposição), mas at
 <tr data-row="1">
 <td><code>visibleDebounce</code></td>
 <td><span class="tpill tpill-inteiro">Inteiro</span> (u32)</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
+<td>Tempo sem receber o beacon para considerá-lo desconectado. A verificação é feita a cada 30 s. 0 = nunca desconecta</td>
+<td>30</td>
+<td>s</td>
 </tr>
 </tbody>
 </table></div>
@@ -10107,7 +10139,7 @@ São mecanismos <strong>independentes</strong> (não há sobreposição), mas at
 <tr data-row="1">
 <td><code>uuid</code></td>
 <td>bytes (16)</td>
-<td>Usado <strong>somente</strong> para alterar o tipo de produto (TIPO_MON): só o byte 12 é lido (0x00 indefinido, 0x01 veículo, 0x02 pessoa, 0x03 carga). Não é preciso configurá-lo para emitir</td>
+<td>Usado <strong>somente</strong> para alterar o tipo de produto (TIPO_MON): só o byte 12 é lido, e ele deve conter um valor de <a href="#enum-productfeature">ProductFeature</a> (ex.: 0x03 = <code>PFE_TRAILER_BEACON</code>). Não é preciso configurá-lo para emitir</td>
 <td>todo zero (TIPO_MON = 0x00)</td>
 <td>16 bytes</td>
 </tr>
@@ -10171,7 +10203,7 @@ São mecanismos <strong>independentes</strong> (não há sobreposição), mas at
 <tr>
 <td>12</td>
 <td>TIPO_MON</td>
-<td>Tipo de ativo monitorado: <code>uuid[12]</code> da configuração, ou 0x00 se não configurado</td>
+<td>Tipo de ativo monitorado, conforme <a href="#enum-productfeature">ProductFeature</a>: <code>uuid[12]</code> da configuração, ou 0x00 (<code>PFE_NONE</code>) se não configurado</td>
 </tr>
 <tr>
 <td>13..15</td>
@@ -10180,6 +10212,7 @@ São mecanismos <strong>independentes</strong> (não há sobreposição), mas at
 </tr>
 </tbody>
 </table></div>
+    <p><strong>Mudança no byte 12 (4.4.9).</strong> Antes, a tabela era 0x01 veículo, 0x02 pessoa e 0x03 carga. Beacons gravados com esses valores precisam ser reconfigurados: 0x01 passa a ser lido como <code>PFE_REDUNDANCY</code>, 0x02 como <code>PFE_ENGINE_BLOCK</code> e 0x03 como <code>PFE_TRAILER_BEACON</code>.</p>
     <p>As flags são reavaliadas a cada 30 s e, quando mudam, o payload é atualizado sem reiniciar o Bluetooth. As alterações de <code>beacons.transmission</code> passam a valer na próxima vez que o Bluetooth for ligado (transição do controle de energia ou reinício).</p>
 
   </div>
@@ -13204,17 +13237,17 @@ São mecanismos <strong>independentes</strong> (não há sobreposição), mas at
 </tr>
 <tr data-row="1">
 <td>7</td>
-<td><code>PFE_CRANE</code></td>
+<td><code>PFE_DATA_TERMINAL_LIST</code></td>
 <td>—</td>
 </tr>
 <tr data-row="1">
 <td>8</td>
-<td><code>PFE_RFU_08</code></td>
+<td><code>PFE_MAIN_TRACKER</code></td>
 <td>—</td>
 </tr>
 <tr data-row="1">
 <td>9</td>
-<td><code>PFE_RFU_09</code></td>
+<td><code>PFE_PEER_LINK</code></td>
 <td>—</td>
 </tr>
 <tr data-row="1">
