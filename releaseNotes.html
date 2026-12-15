@@ -679,9 +679,21 @@
     <details class="version-group" open>
       <summary>
         <span class="version-group-label">Versão 4.4.x</span>
-        <span class="version-group-meta">04/12/2026</span>
+        <span class="version-group-meta">15/12/2026</span>
       </summary>
       <div class="version-group-body">
+
+    <article class="release">
+      <div class="release-head">
+        <p class="release-version">Versão 4.4.9</p>
+        <span class="release-date">15/12/2026</span>
+      </div>
+      <ul>
+        <li>Beacons BLE reportados como acessório passam a usar o MAC Address do beacon em <code>deviceID</code>, no relatório e nos eventos de conexão/desconexão. Antes era o LoRa ID: beacons já cadastrados na plataforma passam a chegar com outro <code>deviceID</code></li>
+        <li>Inclusão do LoRa ID do beacon no relatório de acessórios (<code>identificationPack.loraP2pID</code>)</li>
+        <li>Inclusão do tipo de ativo monitorado pelo beacon no relatório de acessórios (<code>accessoryFeature</code>). O byte 12 do beacon passa a seguir a tabela <code>ProductFeature</code>, no lugar de veículo/pessoa/carga</li>
+      </ul>
+    </article>
 
     <article class="release">
       <div class="release-head">
