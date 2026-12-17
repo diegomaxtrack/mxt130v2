@@ -679,9 +679,24 @@
     <details class="version-group" open>
       <summary>
         <span class="version-group-label">Versão 4.4.x</span>
-        <span class="version-group-meta">15/12/2026</span>
+        <span class="version-group-meta">17/12/2026</span>
       </summary>
       <div class="version-group-body">
+
+    <article class="release">
+      <div class="release-head">
+        <p class="release-version">Versão 4.4.10</p>
+        <span class="release-date">17/12/2026</span>
+      </div>
+      <ul>
+        <li>MXT130T: beacon BLE com a ignição desligada (com <code>bluetooth.power = BP_BEACON</code>). Em movimento, é habilitado por <code>lowPowerModeModules.ble</code> e fica ativo sempre que o equipamento acorda para obter o GPS ou transmitir. Parado, é habilitado por <code>sleepModeModules.ble</code> e fica ativo sempre que o equipamento acorda para transmitir posição. Os dois campos são inativos por padrão. Equipamentos em modo beacon que já tenham <code>lowPowerModeModules.ble</code> ativo passam a ligar o beacon em movimento, com maior consumo de bateria</li>
+        <li>O Bluetooth passa a ser desligado antes de o equipamento entrar em deep sleep</li>
+        <li>Descarga de posições e blackbox por período: o comando de descarga passa a atender data/hora inicial e final (<code>fromTimestamp</code>/<code>toTimestamp</code>). Período sem registros ou inválido é respondido com NACK</li>
+        <li>Descarga de posições e blackbox também pelo enlace WiFi MTC-MXT</li>
+        <li>Correção do envio do blackbox após uma pausa na gravação: os registros pendentes podiam não ser encontrados e o histórico gravado podia ser apagado</li>
+        <li>Correção da carga da bateria interna, que ficava invertida em relação à ignição. A carga também passa a ser reavaliada quando o veículo começa a se mover ou para</li>
+      </ul>
+    </article>
 
     <article class="release">
       <div class="release-head">
