@@ -679,9 +679,20 @@
     <details class="version-group" open>
       <summary>
         <span class="version-group-label">Versão 4.4.x</span>
-        <span class="version-group-meta">17/12/2026</span>
+        <span class="version-group-meta">21/12/2026</span>
       </summary>
       <div class="version-group-body">
+
+    <article class="release">
+      <div class="release-head">
+        <p class="release-version">Versão 4.4.11</p>
+        <span class="release-date">21/12/2026</span>
+      </div>
+      <ul>
+        <li>MXT130T: em modo beacon (<code>bluetooth.power = BP_BEACON</code>) e com <code>lowPowerModeModules.ble</code> ativo, o equipamento passa a seguir o mesmo fluxo de energia dos outros MXT130 (normal, low power após <code>timeBeforeLowPower</code> e sleep após <code>timeBeforeSleep</code>), para o beacon continuar ativo com o veículo parado. O beacon ligado só nos despertares do modo econômico, da 4.4.10, foi removido. Equipamentos com essa configuração devem ter <code>timeBeforeLowPower</code> e <code>timeBeforeSleep</code> revisados</li>
+        <li>Correção do reinício do equipamento ao receber ou carregar no boot o arquivo de configuração de tipos de operação (<code>OperationTypeConfig</code>)</li>
+      </ul>
+    </article>
 
     <article class="release">
       <div class="release-head">
