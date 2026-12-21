@@ -10215,42 +10215,39 @@ São mecanismos <strong>independentes</strong> (não há sobreposição), mas at
     <p><strong>Mudança no byte 12 (4.4.9).</strong> Antes, a tabela era 0x01 veículo, 0x02 pessoa e 0x03 carga. Beacons gravados com esses valores precisam ser reconfigurados: 0x01 passa a ser lido como <code>PFE_REDUNDANCY</code>, 0x02 como <code>PFE_ENGINE_BLOCK</code> e 0x03 como <code>PFE_TRAILER_BEACON</code>.</p>
     <p>As flags são reavaliadas a cada 30 s e, quando mudam, o payload é atualizado sem reiniciar o Bluetooth. As alterações de <code>beacons.transmission</code> passam a valer na próxima vez que o Bluetooth for ligado (transição do controle de energia ou reinício).</p>
 
-    <p><strong>Beacon com a ignição desligada (MXT130T / MXT130TS, linha 4.4.x, a partir da versão 4.4.10).</strong> Com <code>bluetooth.power = BP_BEACON</code>, a escuta e a emissão dependem do modo de energia:</p>
+    <p><strong>Beacon com a ignição desligada (MXT130T / MXT130TS, linha 4.4.x, a partir da versão 4.4.11).</strong> Por padrão, o 130T tem um fluxo de energia próprio: com a ignição desligada, vai para o modo econômico (em movimento) ou para o deep sleep logo em seguida (parado), e o Bluetooth fica desligado no modo econômico. Com <code>bluetooth.power = BP_BEACON</code> e <code>system.lowPower.lowPowerModeModules.ble = PMM_ACTIVE</code>, ele passa a seguir <strong>o mesmo fluxo de energia dos outros MXT130</strong>:</p>
     <div class="table-wrap"><table class="field-table">
 <thead>
 <tr>
 <th>Situação</th>
-<th>Campo que habilita o beacon (<code>PMM_ACTIVE</code>)</th>
-<th>Padrão</th>
-<th>Quando o beacon fica ativo</th>
+<th>Modo</th>
+<th>Bluetooth, modem, GPS etc.</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Ignição ligada</td>
-<td><code>system.lowPower.normalModeModules.ble</code></td>
-<td>ativo</td>
-<td>O tempo todo</td>
+<td>Ignição desligada</td>
+<td>Ignição desligada; ao voltar a se mover, normal (o modo econômico não é usado)</td>
+<td><code>system.lowPower.ignitionOffModeModules</code> ou <code>normalModeModules</code></td>
 </tr>
 <tr>
-<td>Ignição desligada, em movimento (modo econômico)</td>
-<td><code>system.lowPower.lowPowerModeModules.ble</code></td>
-<td>inativo</td>
-<td>Enquanto o equipamento está acordado para obter o GPS ou transmitir. Desliga antes de cada sono, que dura até 30 s</td>
+<td>Ignição desligada, parado</td>
+<td>Low power após <code>system.lowPower.timeBeforeLowPower</code> (0 = não entra em low power)</td>
+<td><code>system.lowPower.lowPowerModeModules</code> (beacon ativo)</td>
 </tr>
 <tr>
-<td>Ignição desligada, parado (deep sleep)</td>
-<td><code>system.lowPower.sleepModeModules.ble</code></td>
-<td>inativo</td>
-<td>Sempre que o equipamento acorda para transmitir posição, a partir de 13 s após a inicialização, até o próximo deep sleep</td>
+<td>Parado por mais tempo</td>
+<td>Sleep após <code>system.lowPower.timeBeforeSleep</code> (0 = não entra em sleep por tempo)</td>
+<td><code>system.lowPower.sleepModeModules</code>. O Bluetooth é desligado antes do deep sleep e, se <code>sleepModeModules.ble</code> estiver ativo, volta a ligar nos despertares</td>
 </tr>
 </tbody>
 </table></div>
     <ul>
-      <li>Durante o sono, o equipamento não emite nem escuta beacons.</li>
-      <li>No modo econômico, só <code>PMM_ACTIVE</code> habilita, e só no modo beacon. A conexão com o app continua desligada.</li>
-      <li>Ao habilitar a escuta no modo econômico, aumente <code>beacons.scan.visibleDebounce</code> para um valor maior que o intervalo entre despertares (sugestão inicial: 120 s). Com o padrão de 30 s, o mesmo beacon pode ser encerrado e relatado de novo a cada ciclo.</li>
-      <li>Habilitar o beacon nesses modos aumenta o consumo da bateria.</li>
+      <li>Os padrões são <code>timeBeforeLowPower = 0</code> (low power desabilitado) e <code>timeBeforeSleep = 600</code>. Para o beacon ficar visível o tempo todo com o equipamento parado, configure <code>timeBeforeLowPower</code> &gt; 0 e <code>timeBeforeSleep = 0</code>. Sem alimentação externa, o equipamento só para pelo desligamento por bateria crítica, como os outros MXT130, e volta a ligar só com a alimentação externa.</li>
+      <li>No low power, os eventos do 130T não acordam o modem: eles saem na próxima transmissão programada.</li>
+      <li>Uma mudança na habilitação passa a valer na próxima troca de modo de energia.</li>
+      <li>O consumo é bem maior que o do modo econômico e do deep sleep. Habilite só nos perfis que precisam do beacon com a ignição desligada.</li>
+      <li><strong>Atualização da 4.4.10 para a 4.4.11:</strong> na 4.4.10, o 130T mantinha o fluxo próprio e ligava o beacon só enquanto acordava em cada ciclo do modo econômico (via <code>lowPowerModeModules.ble</code>) e nos despertares do deep sleep (via <code>sleepModeModules.ble</code>). Esse beacon por ciclo foi removido. Os perfis com <code>lowPowerModeModules.ble = PMM_ACTIVE</code> passam a seguir o fluxo da tabela acima, com <code>timeBeforeLowPower</code> e <code>timeBeforeSleep</code>: revise esses tempos.</li>
     </ul>
 
   </div>
